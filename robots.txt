@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://jobalertsbm-web.github.io/JOB_ALERT_SBM/sitemap.xml
