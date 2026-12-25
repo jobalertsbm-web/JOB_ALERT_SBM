@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JOB ALERT SBM | Your Career, Our Priority</title>
+<meta name="description" content="Government Jobs, Private Jobs, Admit Cards, Results and Official Notices.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5fb;
+    color: #172b4d;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.topbar {
+    background: #061f49;
+    color: white;
+    padding: 10px 4%;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.topbar strong {
+    color: #ffd43b;
+}
+
+.navbar {
+    background: white;
+    padding: 12px 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 15px #0001;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #d8a928;
+    flex-shrink: 0;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand h1 {
+    color: #082b62;
+    font-size: 29px;
+    font-weight: 900;
+}
+
+.brand h1 span {
+    color: #df2338;
+}
+
+.brand p {
+    font-size: 13px;
+    color: #506582;
+    font-weight: bold;
+    font-style: italic;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+nav a {
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 7px;
+}
+
+nav a:hover,
+nav a.active {
+    background: #0861db;
+    color: white;
+}
+
+.hero {
+    background: linear-gradient(120deg,#06285d,#0879c9,#07316d);
+    color: white;
+    padding: 50px 15px;
+    text-align: center;
+}
+
+.hero h2 {
+    font-size: clamp(30px,5vw,48px);
+    margin-bottom: 12px;
+}
+
+.hero h2 span {
+    color: #ffda36;
+}
+
+.hero p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.searchbox {
+    display: flex;
+    max-width: 650px;
+    margin: 25px auto 0;
+    background: white;
+    border-radius: 40px;
+    padding: 5px;
+}
+
+.searchbox input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 13px 18px;
+    border-radius: 30px;
+}
+
+.searchbox button {
+    background: #0861db;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 0 22px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 12px;
+    padding: 22px 3%;
+}
+
+.cat {
+    min-height: 125px;
+    border-radius: 13px;
+    padding: 15px 10px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: .2s;
+}
+
+.cat:hover {
+    transform: translateY(-4px);
+}
+
+.cat span {
+    font-size: 30px;
+}
+
+.cat b {
+    margin: 7px 0;
+}
+
+.army {
+    background: linear-gradient(135deg,#244c26,#77a34a);
+}
+
+.govt {
+    background: linear-gradient(135deg,#063b83,#1683d4);
+}
+
+.private {
+    background: linear-gradient(135deg,#b85b0b,#f2a02b);
+}
+
+.forest {
+    background: linear-gradient(135deg,#075b36,#4caa68);
+}
+
+.admit {
+    background: linear-gradient(135deg,#5522a5,#a04de0);
+}
+
+#message {
+    text-align: center;
+    padding: 10px;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: minmax(0,2.2fr) minmax(230px,.7fr);
+    gap: 17px;
+    padding: 0 3% 20px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #dce4f5;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 17px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.panel-head {
+    background: linear-gradient(90deg,#df2037,#f7a2aa);
+    color: white;
+    padding: 14px 16px;
+    font-size: 17px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-head.blue {
+    background: linear-gradient(90deg,#dce8ff,#f7f9ff);
+    color: #082b62;
+}
+
+.panel-head button {
+    background: #0861db;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.list {
+    padding: 7px 15px;
+}
+
+.item {
+    padding: 14px 7px;
+    border-bottom: 1px solid #e9edf5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.item-info {
+    min-width: 0;
+}
+
+.item-info h3 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.item-info p {
+    font-size: 12px;
+    color: #71809a;
+    line-height: 1.6;
+}
+
+.action {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #078c35;
+    color: white;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.tag {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #e8edf5;
+    color: #52627a;
+    border-radius: 20px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.empty {
+    text-align: center;
+    padding: 22px;
+    color: #71809a;
+    font-size: 13px;
+}
+
+.quick a {
+    display: block;
+    padding: 12px 17px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.quick a:hover {
+    background: #f5f8ff;
+    color: #0861db;
+}
+
+.quick a span {
+    float: right;
+}
+
+.promo {
+    background: linear-gradient(145deg,#dceaff,#fff4c5);
+    border-radius: 13px;
+    padding: 25px 15px;
+    text-align: center;
+    margin-bottom: 17px;
+}
+
+.promo h2 {
+    font-size: 22px;
+    color: #082b62;
+}
+
+.promo p {
+    font-size: 35px;
+    margin: 12px;
+}
+
+.promo a {
+    display: inline-block;
+    background: #ffcf00;
+    padding: 10px 22px;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    padding: 0 3% 22px;
+}
+
+.feature {
+    background: white;
+    border: 1px solid #dce4f5;
+    border-radius: 12px;
+    padding: 16px 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.feature span {
+    display: block;
+    font-size: 26px;
+    margin-bottom: 6px;
+}
+
+footer {
+    background: #06285d;
+    color: white;
+    text-align: center;
+    padding: 25px 12px;
+    font-size: 13px;
+}
+
+footer p {
+    margin: 7px;
+}
+
+@media(max-width:950px) {
+    .categories {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    .topbar {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .navbar {
+        justify-content: center;
+    }
+
+    .brand {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .logo {
+        width: 60px;
+        height: 60px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    nav a {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .categories {
+        grid-template-columns: repeat(2,1fr);
+        padding: 12px;
+    }
+
+    .main {
+        padding: 0 12px 15px;
+    }
+
+    .features {
+        grid-template-columns: repeat(2,1fr);
+        padding: 0 12px 18px;
+    }
+
+    .hero {
+        padding: 40px 12px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .item {
+        align-items: flex-start;
+    }
+
+    .item-action {
+        flex-shrink: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div>🇮🇳 India's Job Update Portal | ⭐ <strong>Trusted Job Information</strong></div>
+    <div>📢 Government & Private Job Updates</div>
+</div>
+
+<header class="navbar">
+
+    <div class="brand">
+        <div class="logo">
+            <img src="logo.jpg" alt="JOB ALERT SBM Logo">
+        </div>
+
+        <div>
+            <h1>JOB ALERT <span>SBM</span></h1>
+            <p>Your Career, Our Priority</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" class="active">⌂ Home</a>
+        <a href="#jobs">🏛 Government Jobs</a>
+        <a href="#jobs">💼 Private Jobs</a>
+        <a href="#admit">🎫 Admit Card</a>
+        <a href="#results">🏆 Results</a>
+        <a href="#about">ⓘ About Us</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <h2>Find Your <span>Dream Job Today!</span></h2>
+
+    <p>
+        Government & Private Jobs, Official Notices,
+        Admit Cards & Results
+        <br>All in One Place
+    </p>
+
+    <div class="searchbox">
+        <input
+            id="searchInput"
+            type="search"
+            placeholder="Search Job, Department, Exam...">
+
+        <button onclick="searchItems()">Search</button>
+    </div>
+
+</section>
+
+<section class="categories">
+
+    <a class="cat army" href="#jobs">
+        <span>🪖</span>
+        <b>Army Jobs</b>
+        <small>Indian Army, BSF, CRPF</small>
+    </a>
+
+    <a class="cat govt" href="#jobs">
+        <span>🏛️</span>
+        <b>Government Jobs</b>
+        <small>SSC, UPSC, Railway, WBPSC</small>
+    </a>
+
+    <a class="cat private" href="#jobs">
+        <span>💼</span>
+        <b>Private Jobs</b>
+        <small>Companies & Private Sector</small>
+    </a>
+
+    <a class="cat forest" href="#jobs">
+        <span>🌿</span>
+        <b>Forest Jobs</b>
+        <small>Forest Department Jobs</small>
+    </a>
+
+    <a class="cat admit" href="#admit">
+        <span>📑</span>
+        <b>Admit Card & Results</b>
+        <small>Updates & Download Links</small>
+    </a>
+
+</section>
+
+<div id="message" role="status"></div>
+
+<main class="main">
+
+<div>
+
+<section class="panel" id="jobs">
+    <div class="panel-head">
+        📢 Latest Job Notifications
+        <button onclick="loadJobs()">Refresh ↻</button>
+    </div>
+    <div class="list" id="jobList">
+        <div class="empty">Loading jobs...</div>
+    </div>
+</section>
+
+<section class="panel" id="notices">
+    <div class="panel-head blue">
+        📋 Official Notices
+        <button onclick="loadNotices()">Refresh ↻</button>
+    </div>
+    <div class="list" id="noticeList">
+        <div class="empty">Loading notices...</div>
+    </div>
+</section>
+
+<section class="panel" id="admit">
+    <div class="panel-head blue">
+        🎫 Latest Admit Cards
+        <button onclick="loadAdmit()">Refresh ↻</button>
+    </div>
+    <div class="list" id="admitList">
+        <div class="empty">Loading admit cards...</div>
+    </div>
+</section>
+
+<section class="panel" id="results">
+    <div class="panel-head blue">
+        🏆 Latest Results
+        <button onclick="loadResults()">Refresh ↻</button>
+    </div>
+    <div class="list" id="resultList">
+        <div class="empty">Loading results...</div>
+    </div>
+</section>
+
+</div>
+
+<aside>
+
+<section class="panel quick">
+    <div class="panel-head blue">🔗 Quick Links</div>
+
+    <a href="#jobs">🏛 Government Jobs <span>›</span></a>
+    <a href="#jobs">💼 Private Jobs <span>›</span></a>
+    <a href="#admit">🎫 Admit Card <span>›</span></a>
+    <a href="#results">🏆 Results <span>›</span></a>
+    <a href="#notices">📋 Official Notices <span>›</span></a>
+</section>
+
+<div class="promo">
+    <h2>Success is just a step away...</h2>
+    <p>🇮🇳</p>
+    <a href="#jobs">Explore Jobs →</a>
+</div>
+
+</aside>
+</main>
+
+<section class="features">
+
+    <div class="feature">
+        <span>🏆</span>
+        Genuine Job Information
+    </div>
+
+    <div class="feature">
+        <span>⚡</span>
+        Fast & Easy Access
+    </div>
+
+    <div class="feature">
+        <span>🛡️</span>
+        Secure Platform
+    </div>
+
+    <div class="feature">
+        <span>📢</span>
+        Regular Updates
+    </div>
+
+</section>
+
+<footer id="about">
+    <p><strong>JOB ALERT SBM</strong></p>
+    <p>Your Career, Our Priority</p>
+    <p>Government Jobs | Private Jobs | Admit Cards | Results</p>
+    <p>© 2026 JOB ALERT SBM. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+// SUPABASE CONFIGURATION
+const SUPABASE_URL =
+"https://idjbfpeeqxvjawhxknsq.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Y9UGs6mKGhwUVMH_oeA8gA_bpGkaQDV";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// SAFE TEXT
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+// SAFE URL
+function safeUrl(value) {
+
+    if (!value) return "";
+
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
+            return safe(url.href);
+        }
+
+    } catch(error) {
+        console.warn("Invalid URL:", error);
+    }
+
+    return "";
+}
+
+// DATE FORMAT
+function dateText(value) {
+
+    if (!value) return "";
+
+    const d = new Date(value);
+
+    if (isNaN(d.getTime())) return safe(value);
+
+    return d.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+// DISPLAY ITEMS
+function showItems(elementId, rows, type) {
+
+    const box = document.getElementById(elementId);
+
+    if (!rows || rows.length === 0) {
+        box.innerHTML =
+        '<div class="empty">No published updates available yet.</div>';
+        return;
+    }
+
+    box.innerHTML = rows.map(row => {
+
+        const title = row.title || "Untitled Update";
+
+        const department =
+            row.department || row.category || "";
+
+        const date =
+            row.notice_date ||
+            row.exam_date ||
+            row.result_date ||
+            row.application_last_date ||
+            row.created_at;
+
+        const url = safeUrl(
+            row.apply_url ||
+            row.notification_url ||
+            row.pdf_url ||
+            row.notice_url ||
+            row.download_url ||
+            row.result_url ||
+            ""
+        );
+
+        const details = [
+            department,
+            row.location,
+            row.qualification
+        ].filter(Boolean).join(" • ");
+
+        const buttonText =
+            type === "jobs" ? "View Details" : "Open";
+
+        return `
+        <div class="item searchable">
+
+            <div class="item-info">
+                <h3>${safe(title)}</h3>
+
+                <p>
+                    ${safe(details)}
+                    ${details ? " | " : ""}
+                    ${type === "jobs" && row.application_last_date ? "Last Date: " : ""}
+                    ${dateText(date)}
+                </p>
+            </div>
+
+            <div class="item-action">
+                ${
+                    url
+                    ? `<a class="action"
+                        href="${url}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        ${buttonText}
+                       </a>`
+                    : '<span class="tag">Details Soon</span>'
+                }
+            </div>
+
+        </div>
+        `;
+
+    }).join("");
+
+}
+
+// LOAD DATABASE TABLE
+async function loadTable(table, elementId, type) {
+
+    const box = document.getElementById(elementId);
+
+    box.innerHTML =
+    '<div class="empty">Loading...</div>';
+
+    try {
+
+        const { data, error } = await db
+            .from(table)
+            .select("*")
+            .eq("status", "published");
+
+        if (error) {
+
+            console.error("Supabase error in " + table + ":", error);
+
+            box.innerHTML =
+            '<div class="empty">Unable to load updates. Please try again.</div>';
+
+            document.getElementById("message").textContent =
+            "Database/API error. Please check the browser Console for details.";
+
+            return;
+        }
+
+        const rows = (data || []).slice().sort((a, b) => {
+
+            const da = new Date(
+                a.created_at ||
+                a.notice_date ||
+                a.exam_date ||
+                a.result_date ||
+                0
+            );
+
+            const dbb = new Date(
+                b.created_at ||
+                b.notice_date ||
+                b.exam_date ||
+                b.result_date ||
+                0
+            );
+
+            return dbb - da;
+
+        });
+
+        showItems(elementId, rows.slice(0, 10), type);
+
+    } catch(error) {
+
+        console.error("Loading error:", error);
+
+        box.innerHTML =
+        '<div class="empty">Something went wrong.</div>';
+
+        document.getElementById("message").textContent =
+        "Unable to connect. Please check your internet connection.";
+
+    }
+}
+
+// INDIVIDUAL LOAD FUNCTIONS
+function loadJobs() {
+    return loadTable("jobs", "jobList", "jobs");
+}
+
+function loadNotices() {
+    return loadTable("notices", "noticeList", "notices");
+}
+
+function loadAdmit() {
+    return loadTable("admit_cards", "admitList", "admit");
+}
+
+function loadResults() {
+    return loadTable("results", "resultList", "results");
+}
+
+// SEARCH
+function searchItems() {
+
+    const q = document
+        .getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    const items = document.querySelectorAll(".item.searchable");
+
+    let found = 0;
+
+    items.forEach(item => {
+
+        const match =
+            !q || item.innerText.toLowerCase().includes(q);
+
+        item.style.display = match ? "flex" : "none";
+
+        if (match) found++;
+
+    });
+
+    document.getElementById("message").textContent =
+        q
+        ? (found
+            ? found + " matching update(s) found."
+            : "No matching updates found.")
+        : "";
+
+}
+
+// ENTER KEY SEARCH
+document.getElementById("searchInput")
+.addEventListener("keydown", function(e) {
+
+    if (e.key === "Enter") {
+        searchItems();
+    }
+
+});
+
+// START WEBSITE
+async function startWebsite() {
+
+    if (!window.supabase) {
+        document.getElementById("message").textContent =
+        "Supabase library could not load. Please check your internet connection.";
+        return;
+    }
+
+    await Promise.all([
+        loadJobs(),
+        loadNotices(),
+        loadAdmit(),
+        loadResults()
+    ]);
+
+}
+
+startWebsite();
+
+</script>
+
+</body>
+</html>

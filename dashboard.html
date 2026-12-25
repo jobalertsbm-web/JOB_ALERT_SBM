@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOB ALERT SBM - Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:linear-gradient(120deg,#071d49,#164783);color:white;padding:20px;border-bottom:4px solid #f4a623}
+.top{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h2{font-size:23px}.brand p{font-size:11px;margin-top:6px;color:#dbeafe}
+button{cursor:pointer;border:0;border-radius:7px;font-weight:bold}
+.logout{background:#dc2626;color:white;padding:11px 17px}
+.container{max-width:1200px;margin:25px auto;padding:0 15px}
+.welcome,.panel,.stat{background:white;border-radius:12px;box-shadow:0 3px 14px #0000000c}
+.welcome{padding:22px;margin-bottom:20px;border-left:5px solid #e8a317}
+.welcome h2{color:#123c78;margin-bottom:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat{padding:18px}.stat p{font-size:13px;color:#64748b;margin-bottom:9px}
+.stat strong{font-size:27px;color:#123c78}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.tab{padding:15px 8px;background:#dbeafe;color:#123c78;font-size:14px}
+.tab.active{background:#123c78;color:white}
+.panel{padding:22px;margin-bottom:20px}
+.panel h2{font-size:20px;color:#123c78;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;background:white}
+.field textarea{min-height:90px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{padding:12px 18px;color:white}
+.primary{background:#123c78}.gray{background:#64748b}
+.message{margin-top:14px;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:13px}
+th{background:#eff6ff;color:#123c78}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+.published{background:#dcfce7;color:#166534}
+.draft{background:#fef3c7;color:#92400e}
+.small{padding:7px 9px;color:white;margin:2px;font-size:12px}
+.edit{background:#2563eb}.publish{background:#15803d}.delete{background:#dc2626}
+.empty{text-align:center;padding:25px;color:#64748b}
+footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+@media(max-width:700px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .tabs{grid-template-columns:repeat(2,1fr)}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .panel{padding:15px}
+ .top{align-items:flex-start}
+ .brand h2{font-size:19px}
+ .tab{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div class="brand">
+   <h2>🇮🇳 JOB ALERT SBM</h2>
+   <p>ADMINISTRATION CONTROL PANEL</p>
+  </div>
+  <button class="logout" onclick="logout()">Logout ↗</button>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="welcome">
+  <h2>Welcome, Administrator!</h2>
+  <p>Manage Job Requirements, Official Notices, Admit Cards and Results.</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><p>Job Requirements</p><strong id="count_jobs">0</strong></div>
+  <div class="stat"><p>Official Notices</p><strong id="count_notices">0</strong></div>
+  <div class="stat"><p>Admit Cards</p><strong id="count_admit_cards">0</strong></div>
+  <div class="stat"><p>Results</p><strong id="count_results">0</strong></div>
+ </section>
+
+ <nav class="tabs">
+  <button class="tab active" onclick="openTab('jobs',this)">💼 Job Requirements</button>
+  <button class="tab" onclick="openTab('notices',this)">📢 Official Notices</button>
+  <button class="tab" onclick="openTab('admit_cards',this)">🎫 Admit Cards</button>
+  <button class="tab" onclick="openTab('results',this)">📋 Results</button>
+ </nav>
+
+ <section class="panel">
+  <h2 id="formTitle">Add Job Requirements</h2>
+  <form id="dataForm">
+   <div class="form-grid" id="formFields"></div>
+   <div class="actions">
+    <button class="btn primary" type="submit" id="saveBtn">Save Job Requirements</button>
+    <button class="btn gray" type="button" id="cancelBtn" onclick="cancelEdit()" hidden>Cancel Edit</button>
+   </div>
+  </form>
+  <div class="message" id="message"></div>
+ </section>
+
+ <section class="panel">
+  <h2 id="listTitle">Manage Job Requirements</h2>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>Title</th><th>Department / Category</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="tableBody">
+     <tr><td colspan="4" class="empty">Loading...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+</main>
+
+<footer>© 2026 JOB ALERT SBM | Admin Dashboard</footer>
+
+<script>
+const SUPABASE_URL="https://idjbfpeeqxvjawhxknsq.supabase.co";
+const SUPABASE_KEY="sb_publishable_Y9UGs6mKGhwUVMH_oeA8gA_bpGkaQDV";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const configs={
+ jobs:{
+  title:"Job Requirements",
+  fields:[
+   ["title","Job Title","text",true],
+   ["department","Department","text",true],
+   ["category","Job Category","text",true],
+   ["location","Job Location","text",false],
+   ["qualification","Educational Qualification","text",false],
+   ["vacancies","Total Vacancies","number",false],
+   ["application_start","Application Start Date","date",false],
+   ["application_last_date","Last Date to Apply","date",false],
+   ["notification_url","Official Notification PDF URL","url",false],
+   ["apply_url","Apply Online URL","url",false],
+   ["description","Full Job Requirements / Details","textarea",false]
+  ]
+ },
+ notices:{
+  title:"Official Notices",
+  fields:[
+   ["title","Notice Title","text",true],
+   ["category","Notice Category","text",true],
+   ["notice_date","Notice Date","date",false],
+   ["description","Notice Details","textarea",false],
+   ["pdf_url","Notice PDF URL","url",false],
+   ["notice_url","Official Notice Link","url",false]
+  ]
+ },
+ admit_cards:{
+  title:"Admit Cards",
+  fields:[
+   ["title","Admit Card Title","text",true],
+   ["department","Department / Board","text",false],
+   ["exam_date","Exam Date","date",false],
+   ["download_url","Admit Card Download URL","url",true]
+  ]
+ },
+ results:{
+  title:"Results",
+  fields:[
+   ["title","Result Title","text",true],
+   ["department","Department / Board","text",false],
+   ["result_date","Result Date","date",false],
+   ["result_url","Result Download URL","url",true]
+  ]
+ }
+};
+
+let currentTable="jobs";
+let editingId=null;
+let records=[];
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showMessage(message,error=false){
+ const el=document.getElementById("message");
+ el.textContent=message;
+ el.style.color=error?"#dc2626":"#15803d";
+}
+
+function buildForm(data={}){
+ const box=document.getElementById("formFields");
+ box.innerHTML="";
+
+ configs[currentTable].fields.forEach(([key,label,type,required])=>{
+  const div=document.createElement("div");
+  div.className="field"+(type==="textarea"?" full":"");
+
+  const lab=document.createElement("label");
+  lab.textContent=label;
+  lab.htmlFor="field_"+key;
+  div.appendChild(lab);
+
+  const input=document.createElement(type==="textarea"?"textarea":"input");
+  if(type!=="textarea")input.type=type;
+  input.id="field_"+key;
+  input.name=key;
+  input.required=required;
+  input.value=data[key]??"";
+  div.appendChild(input);
+  box.appendChild(div);
+ });
+
+ const div=document.createElement("div");
+ div.className="field";
+ const label=document.createElement("label");
+ label.textContent="Publication Status";
+ div.appendChild(label);
+
+ const select=document.createElement("select");
+ select.id="field_status";
+ select.innerHTML='<option value="draft">Draft</option><option value="published">Published</option>';
+ select.value=data.status||"draft";
+ div.appendChild(select);
+ box.appendChild(div);
+}
+
+function openTab(table,button){
+ currentTable=table;
+ editingId=null;
+
+ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+
+ document.getElementById("formTitle").textContent="Add "+configs[table].title;
+ document.getElementById("listTitle").textContent="Manage "+configs[table].title;
+ document.getElementById("saveBtn").textContent="Save "+configs[table].title;
+ document.getElementById("cancelBtn").hidden=true;
+
+ showMessage("");
+ buildForm();
+ loadRecords();
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+
+ if(error||!session){
+  location.replace("admin.html");
+  return false;
+ }
+
+ const {data,error:rpcError}=await db.rpc("is_job_alert_admin");
+
+ if(rpcError||data!==true){
+  await db.auth.signOut();
+  alert("Admin access denied!");
+  location.replace("admin.html");
+  return false;
+ }
+
+ return true;
+}
+
+async function refreshCounts(){
+ for(const table of Object.keys(configs)){
+  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+  document.getElementById("count_"+table).textContent=error?"!":(count??0);
+ }
+}
+
+async function loadRecords(){
+ const body=document.getElementById("tableBody");
+ body.innerHTML='<tr><td colspan="4" class="empty">Loading...</td></tr>';
+
+ const {data,error}=await db.from(currentTable)
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  body.innerHTML='<tr><td colspan="4" class="empty">Error: '+esc(error.message)+'</td></tr>';
+  showMessage(error.message,true);
+  return;
+ }
+
+ records=data||[];
+ renderTable();
+ await refreshCounts();
+}
+
+function renderTable(){
+ const body=document.getElementById("tableBody");
+
+ if(!records.length){
+  body.innerHTML='<tr><td colspan="4" class="empty">No records found. Add your first record above.</td></tr>';
+  return;
+ }
+
+ body.innerHTML=records.map(row=>{
+  const status=row.status==="published"?"published":"draft";
+  const department=row.department||row.category||"-";
+
+  return `
+   <tr>
+    <td>${esc(row.title)}</td>
+    <td>${esc(department)}</td>
+    <td><span class="status ${status}">${status.toUpperCase()}</span></td>
+    <td>
+     <button class="small edit" onclick="editRecord('${esc(row.id)}')">Edit</button>
+     <button class="small publish" onclick="togglePublish('${esc(row.id)}','${status}')">${status==="published"?"Unpublish":"Publish"}</button>
+     <button class="small delete" onclick="deleteRecord('${esc(row.id)}')">Delete</button>
+    </td>
+   </tr>`;
+ }).join("");
+}
+
+document.getElementById("dataForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const saveBtn=document.getElementById("saveBtn");
+ saveBtn.disabled=true;
+ saveBtn.textContent="Saving...";
+
+ const payload={};
+ configs[currentTable].fields.forEach(([key,label,type])=>{
+  const value=document.getElementById("field_"+key).value.trim();
+  payload[key]=value===""?null:(type==="number"?Number(value):value);
+ });
+ payload.status=document.getElementById("field_status").value;
+
+ let response;
+ if(editingId){
+  response=await db.from(currentTable).update(payload).eq("id",editingId);
+ }else{
+  response=await db.from(currentTable).insert([payload]);
+ }
+
+ saveBtn.disabled=false;
+ saveBtn.textContent=editingId?"Update Record":"Save "+configs[currentTable].title;
+
+ if(response.error){
+  showMessage(response.error.message,true);
+  return;
+ }
+
+ showMessage(editingId?"Record updated successfully!":"Record added successfully!");
+ cancelEdit();
+ await loadRecords();
+});
+
+function editRecord(id){
+ const row=records.find(r=>String(r.id)===String(id));
+ if(!row)return;
+
+ editingId=id;
+ buildForm(row);
+ document.getElementById("formTitle").textContent="Edit "+configs[currentTable].title;
+ document.getElementById("saveBtn").textContent="Update Record";
+ document.getElementById("cancelBtn").hidden=false;
+ showMessage("Editing selected record.");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+ editingId=null;
+ document.getElementById("formTitle").textContent="Add "+configs[currentTable].title;
+ document.getElementById("saveBtn").textContent="Save "+configs[currentTable].title;
+ document.getElementById("cancelBtn").hidden=true;
+ document.getElementById("dataForm").reset();
+ buildForm();
+}
+
+async function togglePublish(id,status){
+ const next=status==="published"?"draft":"published";
+ if(!confirm("Change status to "+next+"?"))return;
+
+ const {error}=await db.from(currentTable)
+  .update({status:next}).eq("id",id);
+
+ if(error){alert(error.message);return;}
+
+ showMessage("Publication status updated!");
+ await loadRecords();
+}
+
+async function deleteRecord(id){
+ if(!confirm("Are you sure you want to delete this record?"))return;
+
+ const {error}=await db.from(currentTable).delete().eq("id",id);
+ if(error){alert(error.message);return;}
+
+ showMessage("Record deleted successfully!");
+ await loadRecords();
+}
+
+async function logout(){
+ if(!confirm("Do you want to logout?"))return;
+ await db.auth.signOut();
+ location.replace("admin.html");
+}
+
+async function startDashboard(){
+ const allowed=await checkAdmin();
+ if(!allowed)return;
+ buildForm();
+ await loadRecords();
+}
+
+startDashboard();
+</script>
+
+</body>
+</html>

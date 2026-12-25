@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#12366b">
+
+<title>JOB ALERT SBM | Admin Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    min-height:100vh;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#eef3f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:#26364f;
+}
+
+.container{
+    width:100%;
+    max-width:430px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 8px 30px rgba(0,0,0,.10);
+    border:1px solid #dce4ef;
+}
+
+.top-bar{
+    height:7px;
+    display:flex;
+}
+
+.top-bar span{
+    flex:1;
+}
+
+.top-bar span:nth-child(1){background:#ff9933}
+.top-bar span:nth-child(2){background:#ffffff}
+.top-bar span:nth-child(3){background:#138808}
+
+.header{
+    background:#12366b;
+    color:white;
+    text-align:center;
+    padding:30px 20px;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.logo span{
+    color:#ffb13b;
+}
+
+.tagline{
+    margin-top:9px;
+    font-size:13px;
+    color:#e1eaf8;
+    letter-spacing:.5px;
+}
+
+.content{
+    padding:30px 25px;
+}
+
+.heading{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.heading h2{
+    color:#12366b;
+    font-size:23px;
+    margin-bottom:8px;
+}
+
+.heading p{
+    font-size:13px;
+    color:#718096;
+}
+
+.form-group{
+    margin-bottom:19px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:700;
+    color:#34445e;
+}
+
+.input-wrap{
+    position:relative;
+}
+
+.input-wrap input{
+    width:100%;
+    height:48px;
+    border:1px solid #ccd6e4;
+    border-radius:7px;
+    padding:0 13px;
+    font-size:15px;
+    outline:none;
+    background:#fff;
+    color:#26364f;
+}
+
+.input-wrap input:focus{
+    border-color:#2168b5;
+    box-shadow:0 0 0 3px rgba(33,104,181,.10);
+}
+
+.password-wrap input{
+    padding-right:75px;
+}
+
+.show-btn{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    border:0;
+    background:transparent;
+    color:#18528e;
+    cursor:pointer;
+    font-weight:700;
+    padding:8px;
+}
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin:5px 0 23px;
+    font-size:13px;
+}
+
+.remember{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:#526176;
+}
+
+.remember input{
+    accent-color:#12366b;
+    width:15px;
+    height:15px;
+}
+
+a{
+    color:#14569a;
+    text-decoration:none;
+    font-weight:700;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+.login-btn{
+    width:100%;
+    height:49px;
+    border:0;
+    border-radius:7px;
+    background:#12366b;
+    color:white;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.login-btn:hover{
+    background:#1b4d8c;
+}
+
+.login-btn:disabled{
+    opacity:.6;
+    cursor:wait;
+}
+
+.message{
+    display:none;
+    padding:12px;
+    margin-top:16px;
+    border-radius:6px;
+    font-size:13px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.message.show{
+    display:block;
+}
+
+.message.error{
+    color:#a52828;
+    background:#fff0f0;
+    border:1px solid #ffd1d1;
+}
+
+.message.success{
+    color:#17643e;
+    background:#edfff4;
+    border:1px solid #c8efd9;
+}
+
+.secure{
+    text-align:center;
+    color:#718096;
+    font-size:12px;
+    margin-top:22px;
+}
+
+.footer{
+    background:#f7f9fc;
+    border-top:1px solid #e4eaf2;
+    text-align:center;
+    padding:16px 10px;
+    font-size:11px;
+    color:#7b8798;
+}
+
+@media(max-width:480px){
+    body{
+        padding:12px;
+    }
+
+    .content{
+        padding:25px 18px;
+    }
+
+    .logo{
+        font-size:28px;
+    }
+
+    .heading h2{
+        font-size:21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <header class="header">
+        <div class="logo">
+            JOB ALERT <span>SBM</span>
+        </div>
+
+        <div class="tagline">
+            DREAM • PREPARE • ACHIEVE
+        </div>
+    </header>
+
+    <main class="content">
+
+        <div class="heading">
+            <h2>Admin Login</h2>
+            <p>Sign in to access your Admin Dashboard</p>
+        </div>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+
+                <div class="input-wrap">
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="input-wrap password-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="show-btn"
+                        id="showPassword"
+                    >
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <div class="options">
+
+                <label class="remember">
+                    <input type="checkbox" id="remember" checked>
+                    Remember Me
+                </label>
+
+                <a href="#" id="forgotPassword">
+                    Forgot Password?
+                </a>
+
+            </div>
+
+            <button
+                type="submit"
+                class="login-btn"
+                id="loginButton"
+            >
+                LOGIN
+            </button>
+
+            <div
+                class="message"
+                id="message"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+        </form>
+
+        <div class="secure">
+            🔒 Secure Administrator Login
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 JOB ALERT SBM. All Rights Reserved.
+    </footer>
+
+</div>
+
+<script>
+
+// SUPABASE CONFIGURATION
+
+const SUPABASE_URL =
+'https://idjbfpeeqxvjawhxknsq.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_Y9UGs6mKGhwUVMH_oeA8gA_bpGkaQDV';
+
+const supabaseClient =
+window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// HTML ELEMENTS
+
+const form = document.getElementById('loginForm');
+const email = document.getElementById('email');
+const password = document.getElementById('password');
+const loginButton = document.getElementById('loginButton');
+const message = document.getElementById('message');
+
+// MESSAGE FUNCTION
+
+function showMessage(text,type){
+
+    message.textContent = text;
+    message.className = 'message show ' + type;
+
+}
+
+// SHOW / HIDE PASSWORD
+
+document.getElementById('showPassword')
+.addEventListener('click',function(){
+
+    if(password.type === 'password'){
+
+        password.type = 'text';
+        this.textContent = 'Hide';
+
+    }else{
+
+        password.type = 'password';
+        this.textContent = 'Show';
+
+    }
+
+});
+
+// FORGOT PASSWORD
+
+document.getElementById('forgotPassword')
+.addEventListener('click',async function(event){
+
+    event.preventDefault();
+
+    const userEmail = email.value.trim();
+
+    if(!userEmail){
+
+        showMessage(
+            'Please enter your email address first.',
+            'error'
+        );
+
+        return;
+    }
+
+    try{
+
+        const {error} =
+        await supabaseClient.auth.resetPasswordForEmail(
+            userEmail,
+            {
+                redirectTo:
+                window.location.origin +
+                window.location.pathname
+            }
+        );
+
+        if(error) throw error;
+
+        showMessage(
+            'Password reset link sent. Please check your email.',
+            'success'
+        );
+
+    }catch(error){
+
+        showMessage(error.message,'error');
+
+    }
+
+});
+
+// ADMIN LOGIN
+
+form.addEventListener('submit',async function(event){
+
+    event.preventDefault();
+
+    loginButton.disabled = true;
+    loginButton.textContent = 'PLEASE WAIT...';
+
+    message.className = 'message';
+
+    try{
+
+        // STEP 1: AUTHENTICATION
+
+        const {error} =
+        await supabaseClient.auth.signInWithPassword({
+
+            email:email.value.trim(),
+            password:password.value
+
+        });
+
+        if(error) throw error;
+
+        // STEP 2: ADMIN VERIFICATION
+
+        const {data:isAdmin,error:adminError} =
+        await supabaseClient.rpc(
+            'is_job_alert_admin'
+        );
+
+        if(adminError) throw adminError;
+
+        if(isAdmin !== true){
+
+            await supabaseClient.auth.signOut();
+
+            throw new Error(
+                'Access denied. This account is not an administrator.'
+            );
+
+        }
+
+        // STEP 3: REDIRECT
+
+        showMessage(
+            'Login successful. Opening dashboard...',
+            'success'
+        );
+
+        window.location.href = 'dashboard.html';
+
+    }catch(error){
+
+        showMessage(
+            error.message || 'Login failed. Please try again.',
+            'error'
+        );
+
+        loginButton.disabled = false;
+        loginButton.textContent = 'LOGIN';
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
